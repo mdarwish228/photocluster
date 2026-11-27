@@ -103,10 +103,13 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Changelog
 
+### 0.2.0
+- Support for Sony ARW via embedded JPEG preview hashing
+- Case-insensitive image discovery (e.g. `.JPG` / `.ARW`)
+
 ### 0.1.0
 - Initial release
 - Basic photo clustering functionality using perceptual hashing
 - Python API with `photocluster()` function
 - Support for JPEG images
-- Support for Sony ARW via embedded JPEG preview hashing
 - Multiprocessing support for faster hash computation
