@@ -31,8 +31,8 @@ photocluster("/path/to/photos", sensitivity=0.3)
   - Higher values (e.g., 0.5-0.8) = looser clustering
 
 **How it works:**
-1. Scans the input directory for JPEG images (recursively)
-2. Computes perceptual hashes for each image
+1. Scans the input directory for JPEG and Sony ARW images (recursively)
+2. Computes perceptual hashes for each image (ARW uses the embedded JPEG preview)
 3. Clusters similar images using DBSCAN algorithm
 4. Organizes images into `group_0/`, `group_1/`, etc. subdirectories
 
@@ -98,7 +98,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Perceptual hashing**: Uses imagehash library to compute perceptual hashes for similarity detection
 - **DBSCAN clustering**: Uses scikit-learn's DBSCAN algorithm for robust clustering
 - **Multiprocessing**: Automatically uses multiple CPU cores for faster processing
-- **JPEG support**: Currently supports JPEG images (.jpg, .jpeg)
+- **JPEG + ARW support**: Supports JPEG (`.jpg`, `.jpeg`) and Sony RAW (`.arw`) via embedded JPEG preview
 - **In-place organization**: Organizes photos into cluster subdirectories within the input directory
 
 ## Changelog
@@ -108,4 +108,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Basic photo clustering functionality using perceptual hashing
 - Python API with `photocluster()` function
 - Support for JPEG images
+- Support for Sony ARW via embedded JPEG preview hashing
 - Multiprocessing support for faster hash computation

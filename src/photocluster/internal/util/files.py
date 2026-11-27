@@ -2,18 +2,19 @@
 
 import logging
 import shutil
-from itertools import chain
 from pathlib import Path
 
 from ..models.image import ClusteredImage
 
 logger = logging.getLogger(__name__)
 
-IMAGE_FILE_PATTERNS = ["*.jpg", "*.jpeg"]
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".arw"}
 
 
 def find_image_files(directory: Path) -> list[Path]:
-    """Find all image files (JPEG) in a directory recursively.
+    """Find all supported image files (JPEG, ARW) in a directory recursively.
+
+    Matching is case-insensitive (e.g. ``.JPG`` / ``.ARW`` are included).
 
     Args:
         directory: Directory to search for images
@@ -22,7 +23,11 @@ def find_image_files(directory: Path) -> list[Path]:
         List of Path objects pointing to image files
     """
     logger.debug(f"Searching for image files in {directory}")
-    files = list(chain.from_iterable(directory.rglob(p) for p in IMAGE_FILE_PATTERNS))
+    files = [
+        path
+        for path in directory.rglob("*")
+        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS
+    ]
     logger.debug(f"Found {len(files)} image files")
     return files
 

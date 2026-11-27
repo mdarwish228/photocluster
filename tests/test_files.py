@@ -31,6 +31,40 @@ class TestFindImageFiles:
         assert len(result) == 2
         assert all(p.suffix.lower() == ".jpeg" for p in result)
 
+    def test_finds_arw_files(self, temp_dir):
+        """Test finding Sony ARW files."""
+        (temp_dir / "image1.arw").touch()
+        (temp_dir / "image2.arw").touch()
+        (temp_dir / "other.txt").write_text("not an image")
+
+        result = find_image_files(temp_dir)
+
+        assert len(result) == 2
+        assert all(p.suffix.lower() == ".arw" for p in result)
+
+    def test_finds_jpeg_and_arw_together(self, temp_dir):
+        """Test finding mixed JPEG and ARW files."""
+        (temp_dir / "image1.jpg").touch()
+        (temp_dir / "image2.arw").touch()
+
+        result = find_image_files(temp_dir)
+
+        assert len(result) == 2
+        suffixes = {p.suffix.lower() for p in result}
+        assert suffixes == {".jpg", ".arw"}
+
+    def test_finds_uppercase_extensions(self, temp_dir):
+        """Test finding files with uppercase extensions (e.g. camera exports)."""
+        (temp_dir / "DSC0001.JPG").touch()
+        (temp_dir / "DSC0001.ARW").touch()
+        (temp_dir / "DSC0002.JPEG").touch()
+
+        result = find_image_files(temp_dir)
+
+        assert len(result) == 3
+        suffixes = {p.suffix.lower() for p in result}
+        assert suffixes == {".jpg", ".arw", ".jpeg"}
+
     def test_finds_files_recursively(self, temp_dir):
         """Test finding files in subdirectories."""
         subdir = temp_dir / "subdir"

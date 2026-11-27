@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..models.image import ImageHash
 from ..util.files import find_image_files
+from .arw import ARWHasher
 from .jpeg import JPEGHasher
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,7 @@ class Hasher:
 
     def __init__(self):
         """Initialize the hasher with supported hashers."""
-        self._hashers = [JPEGHasher]
+        self._hashers = [JPEGHasher, ARWHasher]
 
     def __call__(self, path: Path) -> ImageHash:
         """Route to appropriate hasher based on file extension.

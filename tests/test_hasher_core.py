@@ -5,6 +5,7 @@ from PIL import Image
 
 from photocluster.internal.hasher.core import Hasher, compute_hashes
 from photocluster.internal.models.image import ImageHash
+from tests.arw_support import build_minimal_arw, jpeg_bytes
 
 
 class TestHasher:
@@ -36,6 +37,16 @@ class TestHasher:
 
         assert isinstance(result, ImageHash)
         assert result.path == img_path
+
+    def test_hasher_routes_arw_to_arw_hasher(self, temp_dir):
+        """Test Hasher routes .arw files to ARWHasher."""
+        arw_path = build_minimal_arw(temp_dir / "test.arw", jpeg_bytes())
+
+        hasher = Hasher()
+        result = hasher(arw_path)
+
+        assert isinstance(result, ImageHash)
+        assert result.path == arw_path
 
     def test_hasher_handles_unsupported_file_type(self, temp_dir):
         """Test Hasher behavior with unsupported file type."""
@@ -90,6 +101,17 @@ class TestComputeHashes:
         result = compute_hashes(temp_dir, num_processes=1)
 
         assert len(result) == 3
+
+    def test_compute_hashes_includes_arw(self, temp_dir):
+        """Test compute_hashes hashes ARW files alongside JPEGs."""
+        img = temp_dir / "img.jpg"
+        Image.new("RGB", (10, 10)).save(img, "JPEG")
+        build_minimal_arw(temp_dir / "raw.arw", jpeg_bytes())
+
+        result = compute_hashes(temp_dir, num_processes=1)
+
+        assert len(result) == 2
+        assert all(isinstance(h, ImageHash) for h in result)
 
     def test_compute_hashes_with_multiprocessing(self, temp_dir):
         """Test compute_hashes works with multiple processes."""
